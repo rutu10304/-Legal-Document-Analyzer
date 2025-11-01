@@ -47,6 +47,4 @@ This app can:
 - pdfplumber (for PDF text extraction)  
 - BeautifulSoup (for scraping legal text from URLs)
 
----
 
-## 📁 Project Structure
