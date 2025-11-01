@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legal Document Analyzer</title>
+    
+    <!-- This line links your CSS. It must be in the same folder -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Load Inter font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- PDF.js Library (for reading PDFs on the frontend) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <script>
+        // Set worker path for pdf.js
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
+        }
+    </script>
+</head>
+<body class="dark-theme"> <!-- Default to dark theme -->
+
+    <!-- ===== TOP NAVIGATION BAR ===== -->
+    <header class="header glass-card">
+        <div class="header-container">
+            <div class="logo">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="logo-icon"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                <h1>Legal Analyzer</h1>
+            </div>
+            <nav class="nav-links">
+                <a href="#" id="navSummarize" class="nav-link active">Summarize</a>
+                <a href="#" id="navCompare" class="nav-link">Compare</a>
+            </nav>
+            <div class="header-controls">
+                <!-- Theme Toggle Button -->
+                <button id="themeToggleBtn" class="theme-toggle" aria-label="Toggle light/dark theme">
+                    <!-- Icon is set by JS -->
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== MAIN CONTENT AREA ===== -->
+    <main class="main-content">
+        
+        <!-- === LEFT COLUMN: Controls === -->
+        <div class="column column-left">
+            
+            <!-- Summarize Panel -->
+            <div id="summarizePanel" class="control-panel active">
+                <div class="card glass-card">
+                    <div class="card-header sub-nav">
+                        <!-- Reordered tabs to prioritize Upload and URL -->
+                        <button id="tabUpload" class="sub-nav-link active">Upload File</button>
+                        <button id="tabUrl" class="sub-nav-link">From URL</button>
+                        <button id="tabPaste" class="sub-nav-link">Paste Text</button>
+                    </div>
+                    <div class="card-content">
+                        <!-- Paste Text Area (now hidden by default) -->
+                        <div id="pasteArea" class="tab-panel hidden">
+                            <textarea id="inputText" class="textarea-input" placeholder="Paste your lengthy legal document here..."></textarea>
+                        </div>
+                        <!-- Upload File Area (now active by default) -->
+                        <div id="fileUploadArea" class="tab-panel active">
+                            <label for="fileInput" id="fileDropZone" class="file-drop-zone">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="file-drop-icon"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                                <p>Click to upload or drag & drop</p>
+                                <p class="file-types">.txt, .md, .pdf</p>
+                                <span id="fileName" class="file-name"></span>
+                            </label>
+                            <input id="fileInput" type="file" class="hidden" accept=".txt,.md,.pdf" />
+                        </div>
+                        <!-- URL Input Area -->
+                        <div id="urlArea" class="tab-panel hidden">
+                            <input type="url" id="urlInput" class="text-input" placeholder="Paste document URL...">
+                        </div>
+                        <button id="summarizeBtn" class="btn btn-primary">
+                            Summarize Document
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compare Panel -->
+            <div id="comparePanel" class="control-panel">
+                <div class="card glass-card">
+                    <div class="card-header sub-nav">
+                        <button id="tabCompareFiles" class="sub-nav-link active">Upload Files</button>
+                        <button id="tabCompareUrls" class="sub-nav-link">From URLs</button>
+                    </div>
+                    <div class="card-content">
+                        <!-- Compare Files Area -->
+                        <div id="compareFilesArea" class="tab-panel active">
+                            <label class="file-label">Document 1:</label>
+                            <label for="fileInput1" class="file-upload-btn">
+                                Choose File...
+                                <span id="fileName1" class="file-name"></span>
+                            </label>
+                            <input id="fileInput1" type="file" class="hidden" accept=".txt,.md,.pdf">
+                            
+                            <label class="file-label mt-4">Document 2:</label>
+                            <label for="fileInput2" class="file-upload-btn">
+                                Choose File...
+                                <span id="fileName2" class="file-name"></span>
+                            </label>
+                            <input id="fileInput2" type="file" class="hidden" accept=".txt,.md,.pdf">
+                        </div>
+                        <!-- Compare URLs Area -->
+                        <div id="compareUrlsArea" class="tab-panel hidden">
+                            <label class="file-label">Document 1 URL:</label>
+                            <input type="url" id="urlInput1" class="text-input" placeholder="Paste first URL...">
+                            
+                            <label class="file-label mt-4">Document 2 URL:</label>
+                            <input type="url" id="urlInput2" class="text-input" placeholder="Paste second URL...">
+                        </div>
+                        <button id="compareBtn" class="btn btn-primary">
+                            Compare Documents
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Legal News Panel REMOVED -->
+
+        </div>
+
+        <!-- === RIGHT COLUMN: Output === -->
+        <div class="column column-right">
+            <div class="card glass-card output-card">
+                <div class="card-header output-header">
+                    <h2 id="outputTitle" class="output-title">Summary</h2>
+                    <button id="copyBtn" class="copy-btn hidden" aria-label="Copy to clipboard">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    </button>
+                </div>
+                <div class="card-content output-content-wrapper">
+                    <div id="outputPlaceholder" class="output-placeholder">
+                        Your summary will appear here...
+                    </div>
+                    <div id="loadingIndicator" class="loading-indicator hidden">
+                        <div class="spinner"></div>
+                        <p id="loadingText">Generating summary...</p>
+                    </div>
+                    <div id="outputText" class="output-content">
+                        <!-- Summary/Comparison text goes here -->
+                    </div>
+                </div>
+                <div id="errorMessage" class="message error hidden"></div>
+                <div id="copySuccess" class="message success hidden">
+                    Copied to clipboard!
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ===== NEWS MODAL REMOVED ===== -->
+
+    <!-- ===== NEW: News Ticker ===== -->
+    <div id="newsTicker" class="news-ticker glass-card hidden">
+        <a id="newsTickerLink" href="#" target="_blank" rel="noopener noreferrer">
+            <span class="news-ticker-label">Latest News</span>
+            <p id="newsTickerTitle" class="news-ticker-title">Fetching legal news...</p>
+        </a>
+        <button id="newsTickerClose" class="news-ticker-close" aria-label="Close news ticker">&times;</button>
+    </div>
+
+    <!-- This line links your JS file. It must be in the same folder -->
+    <script src="script.js" defer></script>
+</body>
+</html>
+

@@ -1,0 +1,8 @@
+flask[async]
+flask-cors
+google-generativeai
+python-dotenv
+pdfplumber
+packaging
+requests
+beautifulsoup4
